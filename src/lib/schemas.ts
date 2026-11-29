@@ -102,6 +102,27 @@ export const VerwijderBaravondSchema = z.object({
     id: z.string()
 });
 
+export const SponsorSchema = z.object({
+	id: z.string().optional(),
+	naam: z.string({ error: 'Naam is een verplicht veld.' }),
+	logo: z.instanceof(File).optional(),
+	website: z.string().optional(),
+	beschrijving: z.string().optional(),
+	actief: z.preprocess(
+		(value) => {
+			if (value === 'true') return true;
+			if (value === 'false') return false;
+			return value;
+		},
+		z.boolean()
+	).default(true),
+	volgorde: z.coerce.number().default(0)
+});
+
+export const VerwijderSponsorSchema = z.object({
+	id: z.string()
+});
+
 export const ProfielSchema = z.object({
 	id: z.string(),
 	voornaam: z.string({ error: 'Voornaam is een verplicht veld.' }),

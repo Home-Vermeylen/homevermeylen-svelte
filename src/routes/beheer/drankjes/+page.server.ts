@@ -41,6 +41,7 @@ export const actions: Actions = {
 		}
 
 		const id = form.data.id;
+		origineleData.set('actief', String(form.data.actief));
 
 		if (!id) {
 			origineleData.delete('id');
@@ -51,18 +52,33 @@ export const actions: Actions = {
 				await locals.pb.collection('drankjes').update(id, origineleData);
 			} else {
 				const bestaandeDrankjes = await locals.pb
-					.collection('drankjes')
-					.getList(1, 1, {
-						sort: '-volgorde'
-					});
+	.collection('drankjes')
+	.getFullList({
+		sort: '-volgorde'
+	});
 
-				const hoogsteVolgorde = bestaandeDrankjes.items[0]?.volgorde ?? 0;
+const hoogsteVolgorde = bestaandeDrankjes[0]?.volgorde ?? 0;
 
-				origineleData.set('volgorde', String(hoogsteVolgorde + 1));
+const ingevoerdeVolgorde = Number(origineleData.get('volgorde'));
 
-				await locals.pb
-					.collection('drankjes')
-					.create(origineleData);
+const nieuweVolgorde =
+	!Number.isInteger(ingevoerdeVolgorde) || ingevoerdeVolgorde <= 0
+		? hoogsteVolgorde + 1
+		: Math.min(ingevoerdeVolgorde, hoogsteVolgorde + 1);
+
+// Schuif bestaande drankjes vanaf de gekozen positie één plaats op.
+for (const drankje of bestaandeDrankjes) {
+	if (drankje.volgorde >= nieuweVolgorde) {
+		await locals.pb.collection('drankjes').update(drankje.id, {
+			volgorde: drankje.volgorde + 1
+		});
+	}
+}
+
+// Maak het nieuwe drankje aan op de gekozen positie.
+origineleData.set('volgorde', String(nieuweVolgorde));
+
+await locals.pb.collection('drankjes').create(origineleData);
 			}
 		} catch (err) {
 			console.error('Fout bij opslaan drankje:', err);

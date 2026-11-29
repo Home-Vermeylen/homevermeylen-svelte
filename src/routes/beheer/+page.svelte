@@ -34,7 +34,8 @@
 			subpagina: [
 				{ naam: 'Activiteiten', url: '/beheer/activiteiten' },
 				{ naam: 'Verslagen', url: '/beheer/verslagen' },
-				{ naam: 'Augustjes', url: '/beheer/augustjes' }
+				{ naam: 'Augustjes', url: '/beheer/augustjes' },
+				{ naam: 'Sponsors', url: '/beheer/sponsors' }
 			]
 		}
 	];

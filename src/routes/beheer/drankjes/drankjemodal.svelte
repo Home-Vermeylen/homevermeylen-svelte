@@ -7,6 +7,7 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Button } from '$lib/components/ui/button';
 	import { LoaderCircle } from 'lucide-svelte';
+	import { untrack } from 'svelte';
 
 	interface Props {
 		data: SuperValidated<Infer<typeof DrankjeSchema>>;
@@ -16,14 +17,14 @@
 
 	let { data, drankje, onClose }: Props = $props();
 
-	const form = superForm(data, {
+	const form = untrack(() => superForm(data, {
 		validators: zod4(DrankjeSchema),
 		async onUpdated({ form: updatedForm }) {
 			if (updatedForm.valid) {
 				onClose();
 			}
 		}
-	});
+	}));
 
 	let foto = fileProxy(form, 'foto');
 	let fotoUrl: string | null = $state(null);

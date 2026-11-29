@@ -5,7 +5,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	try {
 		const baravond = await locals.pb.collection('baravonden').getOne(params.id);
 
-		const [bestaandeTellingen, acties] = await Promise.all([
+		const [bestaandeTellingen, acties, drankjes] = await Promise.all([
 			locals.pb.collection('drankentellingen').getFullList({
 				filter: `baravond = "${params.id}"`,
 				expand: 'drankje,praesidium_lid'
@@ -13,8 +13,15 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			locals.pb.collection('drankentelling_acties').getFullList({
 				filter: `baravond = "${params.id}"`,
 				expand: 'drankje,praesidium_lid'
+			}),
+			locals.pb.collection('drankjes').getFullList({
+				fields: 'id,volgorde'
 			})
 		]);
+
+		const volgordePerDrankje = new Map(
+			drankjes.map((drankje) => [drankje.id, drankje.volgorde])
+		);
 
 		const tellingen = new Map<string, any>();
 
@@ -57,7 +64,10 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			tellingen: Array.from(tellingen.values())
 				.map((telling) => ({
 					...telling,
-					aantal: Math.max(0, telling.aantal)
+					aantal: Math.max(0, telling.aantal),
+					volgorde:
+						volgordePerDrankje.get(telling.drankje) ??
+						Number.MAX_SAFE_INTEGER
 				}))
 				.filter((telling) => telling.aantal > 0)
 		};

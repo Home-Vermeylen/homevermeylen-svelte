@@ -6,11 +6,13 @@
 		id: string;
 		naam: string;
 		aantal: number;
+		volgorde: number;
 	};
 
 	type DrankjeDetail = {
 		naam: string;
 		aantal: number;
+		volgorde: number;
 	};
 
 	type LidVerkoop = {
@@ -21,20 +23,21 @@
 	};
 
 	type Telling = {
-	aantal: number;
-	drankje: string;
-	praesidium_lid: string;
-	isTablet?: boolean;
-	expand?: {
-		drankje?: {
-			naam: string;
-		};
-		praesidium_lid?: {
-			voornaam: string;
-			familienaam: string;
+		aantal: number;
+		drankje: string;
+		praesidium_lid: string;
+		volgorde: number;
+		isTablet?: boolean;
+		expand?: {
+			drankje?: {
+				naam: string;
+			};
+			praesidium_lid?: {
+				voornaam: string;
+				familienaam: string;
+			};
 		};
 	};
-};
 
 	let { data } = $props();
 
@@ -48,7 +51,7 @@
 		0
 	);
 
-	// Verkoop per drankje
+	// Verkoop per drankje, in de vaste volgorde van de turfpagina
 	const verkoopPerDrankje: Drankje[] = Object.values(
 		tellingen.reduce(
 			(resultaat: Record<string, Drankje>, telling) => {
@@ -58,7 +61,8 @@
 					resultaat[id] = {
 						id,
 						naam: telling.expand?.drankje?.naam ?? 'Onbekend drankje',
-						aantal: 0
+						aantal: 0,
+						volgorde: telling.volgorde
 					};
 				}
 
@@ -68,7 +72,7 @@
 			},
 			{}
 		)
-	).sort((a, b) => b.aantal - a.aantal);
+	).sort((a, b) => a.volgorde - b.volgorde);
 
 	// Verkoop per praesidiumlid
 	const verkoopPerLid: LidVerkoop[] = Object.values(
@@ -80,10 +84,10 @@
 					resultaat[lidId] = {
 						id: lidId,
 						naam: telling.expand?.praesidium_lid
-	? `${telling.expand.praesidium_lid.voornaam} ${telling.expand.praesidium_lid.familienaam}`
-	: telling.isTablet
-		? 'Tablet'
-		: 'Onbekend lid',
+							? `${telling.expand.praesidium_lid.voornaam} ${telling.expand.praesidium_lid.familienaam}`
+							: telling.isTablet
+								? 'Tablet'
+								: 'Onbekend lid',
 						aantal: 0,
 						drankjes: {}
 					};
@@ -97,7 +101,8 @@
 				if (!resultaat[lidId].drankjes[drankjeId]) {
 					resultaat[lidId].drankjes[drankjeId] = {
 						naam: drankjeNaam,
-						aantal: 0
+						aantal: 0,
+						volgorde: telling.volgorde
 					};
 				}
 
@@ -162,40 +167,40 @@
 		</div>
 
 		<form
-	method="POST"
-	action="?/toggleAfgesloten"
-	use:enhance={() => {
-		return async ({ result }) => {
-			if (
-				result.type === 'success' &&
-				result.data?.afgesloten !== undefined
-			) {
-				afgesloten = result.data.afgesloten;
-			}
-		};
-	}}
->
-	<button
-		type="submit"
-		class={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-muted ${
-			afgesloten
-				? 'bg-red-500/10 text-red-600'
-				: 'bg-green-500/10 text-green-600'
-		}`}
-		aria-label={afgesloten
-			? 'Baravond opnieuw openen'
-			: 'Baravond afsluiten'}
-		title={afgesloten
-			? 'Baravond opnieuw openen'
-			: 'Baravond afsluiten'}
-	>
-		{#if afgesloten}
-			<Lock class="h-5 w-5" />
-		{:else}
-			<LockOpen class="h-5 w-5" />
-		{/if}
-	</button>
-</form>
+			method="POST"
+			action="?/toggleAfgesloten"
+			use:enhance={() => {
+				return async ({ result }) => {
+					if (
+						result.type === 'success' &&
+						result.data?.afgesloten !== undefined
+					) {
+						afgesloten = result.data.afgesloten;
+					}
+				};
+			}}
+		>
+			<button
+				type="submit"
+				class={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-muted ${
+					afgesloten
+						? 'bg-red-500/10 text-red-600'
+						: 'bg-green-500/10 text-green-600'
+				}`}
+				aria-label={afgesloten
+					? 'Baravond opnieuw openen'
+					: 'Baravond afsluiten'}
+				title={afgesloten
+					? 'Baravond opnieuw openen'
+					: 'Baravond afsluiten'}
+			>
+				{#if afgesloten}
+					<Lock class="h-5 w-5" />
+				{:else}
+					<LockOpen class="h-5 w-5" />
+				{/if}
+			</button>
+		</form>
 	</div>
 
 	<!-- Overzichtskaarten -->
@@ -309,7 +314,7 @@
 
 					{#if openLeden.includes(lid.id)}
 						<div class="space-y-2 border-t bg-muted/20 px-4 py-3">
-							{#each Object.values(lid.drankjes).sort((a, b) => b.aantal - a.aantal) as drankje}
+							{#each Object.values(lid.drankjes).sort((a, b) => a.volgorde - b.volgorde) as drankje}
 								<div class="flex justify-between text-sm">
 									<span>{drankje.naam}</span>
 

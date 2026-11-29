@@ -43,7 +43,8 @@
 			items: [
 				{ title: 'Activiteiten', url: '/beheer/activiteiten' },
 				{ title: 'Verslagen', url: '/beheer/verslagen' },
-				{ title: 'Augustjes', url: '/beheer/augustjes' }
+				{ title: 'Augustjes', url: '/beheer/augustjes' },
+				{ title: 'Sponsors', url: '/beheer/sponsors' }
 			]
 		},
 		{
@@ -84,7 +85,15 @@
 					</div>
 					<div class="grid flex-1 text-left text-sm leading-tight">
 						<span class="truncate font-semibold">Home Vermeylen</span>
-						<span class="truncate text-xs">Beheerspagina</span>
+<a
+	href="/beheer"
+	class="truncate text-xs hover:underline"
+	onclick={(event) => {
+		event.stopPropagation();
+	}}
+>
+	Beheerspagina
+</a>
 					</div>
 				</Sidebar.MenuButton>
 			</Sidebar.MenuItem>
