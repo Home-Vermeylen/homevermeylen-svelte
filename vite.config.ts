@@ -6,12 +6,20 @@ export default defineConfig({
 	plugins: [
 		sveltekit(),
 		SvelteKitPWA({
+	pwaAssets: {
+		config: true,
+		overrideManifestIcons: true
+	},
 			manifest: {
 				name: 'Home Vermeylen',
 				short_name: 'Vermeylen',
 				description: 'De officiële app van Home Vermeylen.',
 				start_url: '/',
-				display: 'standalone'
+				scope: '/',
+				display: 'standalone',
+				background_color: '#000080',
+				theme_color: '#000080',
+				lang: 'nl'
 			}
 		})
 	],

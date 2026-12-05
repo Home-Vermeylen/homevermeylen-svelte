@@ -28,9 +28,9 @@
 		<meta name="theme-color" content={pwaAssetsHead.themeColor.content} />
 	{/if}
 
-	{#each pwaAssetsHead.links as link}
-		<link {...link} />
-	{/each}
+	{#each pwaAssetsHead.links.filter((link) => link.rel !== 'icon') as link}
+	<link {...link} />
+{/each}
 
 	{#if import.meta.env.PROD}
 		<script
