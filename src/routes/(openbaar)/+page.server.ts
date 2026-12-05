@@ -3,7 +3,7 @@ import { fail, redirect, type Actions } from '@sveltejs/kit';
 import { message, superValidate, type Infer } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
-export type Message = { status: 'error' | 'success' | 'warning'; text: string };
+export type Message = { type: 'error' | 'success'; text: string };
 
 export const actions: Actions = {
 	default: async (event) => {
@@ -25,42 +25,47 @@ export const actions: Actions = {
 		console.log('LOGINFORM GELDIG');
 
 		try {
-			console.log('LOGINACTIE: gestart');
+	console.log('LOGINACTIE: gestart');
 
-			const authData = await event.locals.pb
-				.collection('functies')
-				.authWithPassword(
-					login_form.data.gebruikersnaam,
-					login_form.data.wachtwoord
-				);
+	const authData = await event.locals.pb
+		.collection('functies')
+		.authWithPassword(
+			login_form.data.gebruikersnaam,
+			login_form.data.wachtwoord
+		);
 
-			console.log('LOGINACTIE: succesvol', {
-				isValid: event.locals.pb.authStore.isValid,
-				username: event.locals.pb.authStore.model?.username,
-				heeftToken: !!authData.token,
-				tokenLengte: authData.token?.length
-			});
+	console.log('LOGINACTIE: succesvol', {
+		isValid: event.locals.pb.authStore.isValid,
+		username: event.locals.pb.authStore.model?.username,
+		heeftToken: !!authData.token,
+		tokenLengte: authData.token?.length
+	});
 
-			// Tablet gaat rechtstreeks naar de Tablet-startpagina.
-			if (event.locals.pb.authStore.model?.username === 'Tablet') {
-				throw redirect(303, '/beheer/tablet');
-			}
-		} catch (err: any) {
-			// Een redirect is geen loginfout en moet opnieuw gegooid worden.
-			if (err?.status === 303) {
-				throw err;
-			}
+	// Tablet gaat rechtstreeks naar de Tablet-startpagina.
+	if (event.locals.pb.authStore.model?.username === 'Tablet') {
+		throw redirect(303, '/beheer/tablet');
+	}
 
-			console.error(
-				'LOGINACTIE: mislukt',
-				JSON.stringify(err.response, null, 2)
-			);
+	// Succesvol inloggen voor gewone gebruikers.
+	return message(login_form, {
+	type: 'success',
+	text: 'Ingelogd.'
+});
+} catch (err: any) {
+	if (err?.status === 303) {
+		throw err;
+	}
 
-			return message(
-				login_form,
-				{ status: 'error', text: 'Verkeerde inloggegevens' },
-				{ status: 401 }
-			);
-		}
+	console.error(
+		'LOGINACTIE: mislukt',
+		JSON.stringify(err.response, null, 2)
+	);
+
+	return message(
+	login_form,
+	{ type: 'error', text: 'Verkeerde inloggegevens' },
+	{ status: 401 }
+);
+}
 	}
 };

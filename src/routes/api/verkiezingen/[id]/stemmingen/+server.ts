@@ -5,8 +5,9 @@ import { zod4 } from 'sveltekit-superforms/adapters';
 import { v4 } from 'uuid';
 import type { RequestHandler } from './$types';
 
-	type Verkiezing = {
+type Verkiezing = {
 	id: string;
+	praesidium: string;
 	stemmingen: {
 		id: string;
 		naam: string;
@@ -22,18 +23,15 @@ import type { RequestHandler } from './$types';
 
 async function controleerKiescomite(locals: App.Locals): Promise<boolean> {
 	const user = locals.pb.authStore.model;
+	const praesidium = locals.praesidium;
 
-	if (!user) return false;
+	if (!user || !praesidium) return false;
 
 	try {
-		const recentsteAcademiejaar = await locals.pb
-			.collection('praesidia')
-			.getFirstListItem('', { sort: '-academiejaar' });
-
 		const praesidiumLid = await locals.pb
 			.collection('praesidium_leden')
 			.getFirstListItem(
-				`functie = "${user.id}" && praesidium = "${recentsteAcademiejaar.id}"`
+				`functie = "${user.id}" && praesidium = "${praesidium.id}"`
 			);
 
 		const lidMetKiescomite = praesidiumLid as typeof praesidiumLid & {
@@ -76,22 +74,26 @@ export const POST: RequestHandler = async (event) => {
 
 	try {
 		const verkiezing = (await event.locals.pb
-	.collection('verkiezingen')
-	.getOne(event.params.id)) as Verkiezing;
+			.collection('verkiezingen')
+			.getOne(event.params.id)) as Verkiezing;
+
+		if (verkiezing.praesidium !== event.locals.praesidium?.id) {
+			return json({ error: 'Deze verkiezing hoort niet bij het actieve academiejaar.' }, { status: 403 });
+		}
 
 		const bestaandId = origineleData.get('id');
 		let stemmingen;
 
 		if (typeof bestaandId === 'string' && bestaandId) {
-	const bestaandeStemming = verkiezing.stemmingen.find(
-		(n) => n.id === bestaandId
-	);
+			const bestaandeStemming = verkiezing.stemmingen.find(
+				(n) => n.id === bestaandId
+			);
 
-	if (!bestaandeStemming) {
-		return json({ error: 'Stemming niet gevonden.' }, { status: 404 });
-	}
+			if (!bestaandeStemming) {
+				return json({ error: 'Stemming niet gevonden.' }, { status: 404 });
+			}
 
-	stemmingen = verkiezing.stemmingen.map((n) => {
+			stemmingen = verkiezing.stemmingen.map((n) => {
 				if (n.id === bestaandId) {
 					return {
 						...n,
@@ -139,8 +141,12 @@ export const DELETE: RequestHandler = async (event) => {
 		}
 
 		const verkiezing = (await event.locals.pb
-	.collection('verkiezingen')
-	.getOne(event.params.id)) as Verkiezing;
+			.collection('verkiezingen')
+			.getOne(event.params.id)) as Verkiezing;
+
+		if (verkiezing.praesidium !== event.locals.praesidium?.id) {
+			return json({ error: 'Deze verkiezing hoort niet bij het actieve academiejaar.' }, { status: 403 });
+		}
 
 		const stemmingen = verkiezing.stemmingen.filter((n) => n.id !== id);
 

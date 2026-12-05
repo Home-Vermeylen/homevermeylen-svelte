@@ -62,7 +62,10 @@
 			</div>
 			<div class="grid gap-4">
 				<div class="grid auto-rows-max items-start gap-4 lg:col-span-2 lg:gap-8">
-					<Tabs.Root value={van_toegang ? 'toegang' : 'stemmingen'} class="max-w-[300px] md:max-w-[600px] lg:max-w-[900px] lg:w-[900px]">
+					<Tabs.Root
+	value={van_toegang ? 'toegang' : 'stemmingen'}
+	class="max-w-[300px] md:max-w-[600px] lg:max-w-[900px] lg:w-[900px]"
+>
 						<Tabs.List>
 							<Tabs.Trigger value="stemmingen">Stemmingen</Tabs.Trigger>
 							<Tabs.Trigger value="resultaten">Resultaten</Tabs.Trigger>

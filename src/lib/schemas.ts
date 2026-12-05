@@ -123,6 +123,22 @@ export const VerwijderSponsorSchema = z.object({
 	id: z.string()
 });
 
+export const VertrouwenscontactSchema = z.object({
+	id: z.string().optional(),
+	voornaam: z.string({ error: 'Voornaam is een verplicht veld.' }),
+	familienaam: z.string({ error: 'Familienaam is een verplicht veld.' }),
+	email: z
+		.string({ error: 'E-mailadres is een verplicht veld.' })
+		.email('Vul een geldig e-mailadres in.'),
+	kamernummer: z.string().optional(),
+	avatar: z.instanceof(File).optional(),
+	volgorde: z.coerce.number().default(0)
+});
+
+export const VerwijderVertrouwenscontactSchema = z.object({
+	id: z.string()
+});
+
 export const ProfielSchema = z.object({
 	id: z.string(),
 	voornaam: z.string({ error: 'Voornaam is een verplicht veld.' }),

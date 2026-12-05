@@ -81,9 +81,15 @@
 									<Sidebar.MenuSubItem>
 										<Sidebar.MenuButton>
 											{#snippet child({ props })}
-												<a href={item.url} {...props}
-													>{#if item.icon}<item.icon />{/if}<span>{item.title}</span></a
-												>
+												<a
+	href={item.url}
+	target={item.url === '/statuten.pdf' ? '_blank' : undefined}
+	rel={item.url === '/statuten.pdf' ? 'noopener noreferrer' : undefined}
+	{...props}
+>
+	{#if item.icon}<item.icon />{/if}
+	<span>{item.title}</span>
+</a>
 											{/snippet}
 										</Sidebar.MenuButton>
 									</Sidebar.MenuSubItem>

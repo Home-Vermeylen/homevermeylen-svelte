@@ -22,26 +22,95 @@
 
 	let { data, children }: Props = $props();
 
-	let huidige_pagina = $derived.by(() => {
-	const breadcrumb = ($page.data as PageData & {
-		breadcrumb?: {
-			label: string;
-			href?: string;
-		};
-	}).breadcrumb;
+	// Centrale vertaling van URL-segmenten naar leesbare paginanamen.
+	const breadcrumbNamen: Record<string, string> = {
+		kern: 'Kernbeheer',
+		statuten: 'Statuten',
+		vertrouwenscontacten: 'Vertrouwenscontacten',
+		praesidiumleden: 'Praesidiumleden',
+		kiescomite: 'Kiescomité',
+		academiejaar: 'Academiejaar',
+		baravonden: 'Baravonden',
+		drankjes: 'Drankjes',
+		fakkels: 'Fakkels & Bakken',
+		sponsors: 'Sponsors',
+		overzicht: 'Verkoopoverzicht',
+		druktebarometer: 'Druktebarometer'
+	};
 
-	if (breadcrumb) {
-		return breadcrumb.label;
-	}
-
-	return '';
-});
+	type BreadcrumbItem = {
+		label: string;
+		href?: string;
+	};
 
 	let baravond = $derived(
-	($page.data as PageData & {
-		baravond?: { id: string; naam: string };
-	}).baravond
-);
+		($page.data as PageData & {
+			baravond?: { id: string; naam: string };
+		}).baravond
+	);
+
+	let breadcrumbItems = $derived.by((): BreadcrumbItem[] => {
+		const pathname = $page.url.pathname;
+		const segmenten = pathname.split('/').filter(Boolean);
+
+		// De eerste twee segmenten zijn altijd /beheer.
+		const beheerSegmenten = segmenten.slice(1);
+
+		const customBreadcrumb = ($page.data as PageData & {
+			breadcrumb?: {
+				label: string;
+				href?: string;
+			};
+		}).breadcrumb;
+
+		const items: BreadcrumbItem[] = [
+			{ label: 'Beheerspagina', href: '/beheer' }
+		];
+
+		// Speciale breadcrumb-opbouw voor baravonden.
+		if (baravond) {
+			items.push({
+				label: 'Baravonden',
+				href: '/beheer/baravonden'
+			});
+
+			if (pathname.includes('druktebarometer')) {
+				items.push({ label: 'Druktebarometer' });
+			} else {
+				items.push({
+					label: baravond.naam,
+					href: `/beheer/baravonden/${baravond.id}`
+				});
+
+				if (pathname.endsWith('/overzicht')) {
+					items.push({ label: 'Verkoopoverzicht' });
+				}
+			}
+
+			return items;
+		}
+
+		// Automatische opbouw voor alle andere beheerpagina's.
+		for (let i = 0; i < beheerSegmenten.length; i++) {
+			const segment = beheerSegmenten[i];
+			const isLaatste = i === beheerSegmenten.length - 1;
+
+			const label =
+				isLaatste && customBreadcrumb?.label
+					? customBreadcrumb.label
+					: breadcrumbNamen[segment] ??
+						segment.charAt(0).toUpperCase() + segment.slice(1);
+
+			const href = '/beheer/' + beheerSegmenten.slice(0, i + 1).join('/');
+
+			items.push({
+				label,
+				href: isLaatste ? customBreadcrumb?.href : href
+			});
+		}
+
+		return items;
+	});
 
 	type PraesidiumLidMetKiescomite = NonNullable<PageData['praesidium_leden']>[number] & {
 		kiescomite?: boolean;
@@ -65,108 +134,61 @@
 
 <Sidebar.Provider>
 	<BeheerSidebar gebruiker={ingelogd_lid} kiescomite={ingelogd_lid?.kiescomite ?? false} />
+
 	<Sidebar.Inset>
 		<header
 			class="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12"
 		>
 			<div class="flex items-center gap-2 px-4">
-	<Sidebar.Trigger class="-ml-1" />
+				<Sidebar.Trigger class="-ml-1" />
 
-	<Separator orientation="vertical" class="mr-2 h-4" />
+				<Separator orientation="vertical" class="mr-2 h-4" />
 
-	<Button
-		variant="ghost"
-		size="icon"
-		class="h-8 w-8"
-		onclick={() => window.history.back()}
-		aria-label="Ga terug"
-		title="Ga terug"
-	>
-		<ArrowLeft class="h-4 w-4" />
-	</Button>
+				<Button
+					variant="ghost"
+					size="icon"
+					class="h-8 w-8"
+					onclick={() => window.history.back()}
+					aria-label="Ga terug"
+					title="Ga terug"
+				>
+					<ArrowLeft class="h-4 w-4" />
+				</Button>
 
-	<Button
-		variant="ghost"
-		size="icon"
-		class="h-8 w-8"
-		onclick={() => window.history.forward()}
-		aria-label="Ga vooruit"
-		title="Ga vooruit"
-	>
-		<ArrowRight class="h-4 w-4" />
-	</Button>
+				<Button
+					variant="ghost"
+					size="icon"
+					class="h-8 w-8"
+					onclick={() => window.history.forward()}
+					aria-label="Ga vooruit"
+					title="Ga vooruit"
+				>
+					<ArrowRight class="h-4 w-4" />
+				</Button>
 
-	<Separator orientation="vertical" class="mr-2 h-4" />
+				<Separator orientation="vertical" class="mr-2 h-4" />
 
 				<Breadcrumb.Root>
-	<Breadcrumb.List>
-		<!-- Beheerspagina -->
-		<Breadcrumb.Item>
-			{#if huidige_pagina || baravond}
-				<Breadcrumb.Link href="/beheer">Beheerspagina</Breadcrumb.Link>
-			{:else}
-				<Breadcrumb.Page>Beheerspagina</Breadcrumb.Page>
-			{/if}
-		</Breadcrumb.Item>
+					<Breadcrumb.List>
+						{#each breadcrumbItems as item, index}
+							{#if index > 0}
+								<Breadcrumb.Separator />
+							{/if}
 
-				<!-- Hoofdpagina -->
-{#if baravond || huidige_pagina === 'Druktebarometer'}
-	<Breadcrumb.Separator />
-	<Breadcrumb.Item>
-		<Breadcrumb.Link href="/beheer/baravonden">
-			Baravonden
-		</Breadcrumb.Link>
-	</Breadcrumb.Item>
-	{#if huidige_pagina === 'Druktebarometer'}
-		<Breadcrumb.Separator />
-		<Breadcrumb.Item>
-			<Breadcrumb.Page>Druktebarometer</Breadcrumb.Page>
-		</Breadcrumb.Item>
-	{/if}
-{:else if huidige_pagina}
-	<Breadcrumb.Separator />
-	<Breadcrumb.Item>
-		{#if ($page.data as PageData & {
-			breadcrumb?: {
-				label: string;
-				href?: string;
-			};
-		}).breadcrumb?.href}
-			<Breadcrumb.Link
-				href={($page.data as PageData & {
-					breadcrumb?: {
-						label: string;
-						href?: string;
-					};
-				}).breadcrumb?.href}
-			>
-				{huidige_pagina}
-			</Breadcrumb.Link>
-		{:else}
-			<Breadcrumb.Page>{huidige_pagina}</Breadcrumb.Page>
-		{/if}
-	</Breadcrumb.Item>
-{/if}
-
-		<!-- Specifieke baravond -->
-		{#if baravond}
-			<Breadcrumb.Separator />
-			<Breadcrumb.Item>
-				<Breadcrumb.Link href={`/beheer/baravonden/${baravond.id}`}>
-					{baravond.naam}
-				</Breadcrumb.Link>
-			</Breadcrumb.Item>
-		{/if}
-
-		<!-- Verkoopoverzicht -->
-		{#if $page.url.pathname.endsWith('/overzicht')}
-			<Breadcrumb.Separator />
-			<Breadcrumb.Item>
-				<Breadcrumb.Page>Verkoopoverzicht</Breadcrumb.Page>
-			</Breadcrumb.Item>
-		{/if}
-	</Breadcrumb.List>
-</Breadcrumb.Root>
+							<Breadcrumb.Item>
+								{#if item.href}
+									<Breadcrumb.Link href={item.href}>
+										{item.label}
+									</Breadcrumb.Link>
+								{:else}
+									<Breadcrumb.Page>
+										{item.label}
+									</Breadcrumb.Page>
+								{/if}
+							</Breadcrumb.Item>
+						{/each}
+					</Breadcrumb.List>
+				</Breadcrumb.Root>
 			</div>
 		</header>
 

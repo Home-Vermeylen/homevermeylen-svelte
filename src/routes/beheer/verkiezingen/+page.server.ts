@@ -10,19 +10,20 @@ type PraesidiumLidMetKiescomite = {
 
 export const load: PageServerLoad = async ({ fetch, locals }) => {
 	const user = locals.pb.authStore.model;
+	const praesidium = locals.praesidium;
 
 	if (!user) {
 		redirect(303, '/login');
 	}
 
-	const recentsteAcademiejaar = await locals.pb
-		.collection('praesidia')
-		.getFirstListItem('', { sort: '-academiejaar' });
+	if (!praesidium) {
+		redirect(303, '/');
+	}
 
 	const praesidiumLid = await locals.pb
 		.collection('praesidium_leden')
 		.getFirstListItem(
-			`functie = "${user.id}" && praesidium = "${recentsteAcademiejaar.id}"`
+			`functie = "${user.id}" && praesidium = "${praesidium.id}"`
 		);
 
 	if (!(praesidiumLid as typeof praesidiumLid & PraesidiumLidMetKiescomite).kiescomite) {
@@ -43,19 +44,20 @@ export const load: PageServerLoad = async ({ fetch, locals }) => {
 export const actions: Actions = {
 	verwijder_verkiezing: async ({ request, locals }) => {
 		const user = locals.pb.authStore.model;
+		const praesidium = locals.praesidium;
 
 		if (!user) {
 			redirect(303, '/login');
 		}
 
-		const recentsteAcademiejaar = await locals.pb
-			.collection('praesidia')
-			.getFirstListItem('', { sort: '-academiejaar' });
+		if (!praesidium) {
+			redirect(303, '/');
+		}
 
 		const praesidiumLid = await locals.pb
 			.collection('praesidium_leden')
 			.getFirstListItem(
-				`functie = "${user.id}" && praesidium = "${recentsteAcademiejaar.id}"`
+				`functie = "${user.id}" && praesidium = "${praesidium.id}"`
 			);
 
 		if (!(praesidiumLid as typeof praesidiumLid & PraesidiumLidMetKiescomite).kiescomite) {
@@ -73,7 +75,23 @@ export const actions: Actions = {
 		}
 
 		try {
-			await locals.pb.collection('verkiezingen').delete(String(origineleData.get('id')));
+			const verkiezingId = String(origineleData.get('id'));
+			const verkiezing = await locals.pb
+				.collection('verkiezingen')
+				.getOne(verkiezingId);
+
+			if (verkiezing.praesidium !== praesidium.id) {
+				return message(
+					form,
+					{
+						text: 'Deze verkiezing hoort niet bij het actieve academiejaar.',
+						type: 'error'
+					},
+					{ status: 403 }
+				);
+			}
+
+			await locals.pb.collection('verkiezingen').delete(verkiezingId);
 		} catch {
 			return message(
 				form,

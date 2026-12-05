@@ -3,13 +3,12 @@ export const functie_rank = (functie: string) => {
   if (!functie) return -1;
   const f = functie.toLowerCase().replace(/[0-9]/g, '').replace(/_/g, '-').trim();
   switch (f) {
-    case 'praeses': return 21;
-    case 'vice-praeses': return 20;
-    case 'penning': return 19;
-    case 'secretaris': return 18;
-    case 'ict': return 17;
-    case 'milieu': return 16;
-    case 'keizer-sport': return 15;
+    case 'praeses': return 20;
+    case 'vice-praeses': return 19;
+    case 'penning': return 18;
+    case 'secretaris': return 17;
+    case 'ict': return 16;
+    case 'milieu': return 15;
     case 'sport': return 14;
     case 'bar': return 13;
     case 'cultuur': return 12;

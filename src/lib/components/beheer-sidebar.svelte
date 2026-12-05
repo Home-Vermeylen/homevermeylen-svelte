@@ -2,7 +2,7 @@
 	import * as Sidebar from '$lib/components/ui/sidebar';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import * as Avatar from '$lib/components/ui/avatar';
-	import { Beer, ChevronsUpDown, CupSoda, Flame, Globe, Heart, LogOut, UserCog, Vote } from 'lucide-svelte';
+	import { Beer, ChevronsUpDown, CupSoda, Flame, Globe, Heart, LogOut, UserCog, Vote, ShieldCheck } from 'lucide-svelte';
 	import type { ComponentProps } from 'svelte';
 	import BeheerNavMain from './beheer_nav_main.svelte';
 	import { goto, pushState } from '$app/navigation';
@@ -53,14 +53,32 @@
 			icon: Heart
 		},
 		...(kiescomite
-			? [
-					{
-						title: 'Verkiezingen',
-						url: '/beheer/verkiezingen',
-						icon: Vote
-					}
+	? [
+			{
+				title: 'Verkiezingen',
+				url: '/beheer/verkiezingen',
+				icon: Vote
+			}
+		]
+	: []),
+...(['Praeses', 'Vice-Praeses', 'Penning', 'ICT'].includes(
+	gebruiker?.expand?.functie?.username
+)
+	? [
+			{
+				title: 'Kernbeheer',
+				url: '#',
+				icon: ShieldCheck,
+				items: [
+					{ title: 'Vertrouwenscontacten', url: '/beheer/kern/vertrouwenscontacten' },
+					{ title: 'Statuten', url: '/beheer/kern/statuten' },
+					{ title: 'Praesidiumleden', url: '/beheer/kern/praesidiumleden' },
+					{ title: 'Kiescomité', url: '/beheer/kern/kiescomite' },
+					{ title: 'Academiejaar', url: '/beheer/kern/academiejaar' }
 				]
-			: [])
+			}
+		]
+	: [])
 	]
 });
 

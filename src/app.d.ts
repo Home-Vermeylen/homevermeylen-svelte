@@ -44,6 +44,7 @@ declare global {
 	verwijder_verslag?: any;
 	login?: boolean;
 	profiel?: boolean;
+	qr?: boolean;
 }
 	}
 }

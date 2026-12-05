@@ -3,12 +3,19 @@
 	import * as Avatar from '$lib/components/ui/avatar';
 	import * as Card from '$lib/components/ui/card';
 	import { GraduationCap, Home } from 'lucide-svelte';
-	import type { PraesidiumLedenRecord } from '../../../types/pocketbase-types';
 	import Badge from './ui/badge/badge.svelte';
+	import type { PraesidiumLedenRecord } from '../../../types/pocketbase-types';
 
-	interface Props {
-		lid: PraesidiumLedenRecord;
-	}
+interface Props {
+	lid: PraesidiumLedenRecord & {
+		keizer?: boolean;
+		expand?: {
+			functie?: {
+				username: string;
+			};
+		};
+	};
+}
 
 	let { lid }: Props = $props();
 </script>
@@ -20,7 +27,12 @@
 			<Avatar.Fallback>{lid.voornaam?.at(0)}{lid.familienaam?.at(0)}</Avatar.Fallback>
 		</Avatar.Root>
 		<Card.Title>{lid.voornaam} {lid.familienaam}</Card.Title>
-		<PraesidiumBadge functie={lid.expand?.functie.username.replace(/[0-9]/g, '')} />
+		{#if lid.expand?.functie?.username}
+	<PraesidiumBadge
+		functie={lid.expand.functie.username.replace(/[0-9]/g, '')}
+		keizer={lid.keizer}
+	/>
+{/if}
 	</Card.Header>
 	<Card.Content class="flex flex-col gap-4 items-center">
 		{#if lid.woonplaats}

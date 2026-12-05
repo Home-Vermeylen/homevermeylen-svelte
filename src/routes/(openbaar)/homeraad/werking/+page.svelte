@@ -18,7 +18,7 @@
 		</h1>
 		<h3 class="scroll-m-20 text-2xl font-semibold tracking-tight">Homeraad?</h3>
 		<p class="leading-7 [&:not(:first-child)]:mt-6 max-w-56 md:max-w-prose">
-			De structuur van de homeraad is te vergelijken met die van elk andere studentenclub. De
+			De structuur van de homeraad is te vergelijken met die van elke andere studentenclub. De
 			functie van de homeraad als een geheel is echter voor een stuk anders. Zeker als men die
 			vergelijkt met de functie van een FK-praesidium.
 		</p>

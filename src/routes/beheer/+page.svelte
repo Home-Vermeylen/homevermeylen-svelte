@@ -1,5 +1,10 @@
 <script lang="ts">
-	import { Beer, ChevronRight, CupSoda, Flame, Globe, Heart } from 'lucide-svelte';
+	import { Beer, ChevronRight, CupSoda, Flame, Globe, Heart, ShieldCheck, Vote } from 'lucide-svelte';
+	import type { PageData } from './$types';
+
+	let { data }: { data: PageData } = $props();
+
+	let toonKernbeheer = $derived(data.toonKernbeheer);
 
 	const kaarten = [
 		{
@@ -63,7 +68,7 @@
 						<div
 							class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-muted"
 						>
-							<svelte:component this={kaart.icon} class="h-6 w-6" />
+							<kaart.icon class="h-6 w-6" />
 						</div>
 
 						<div class="min-w-0 flex-1">
@@ -94,7 +99,7 @@
 					<div
 						class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-muted"
 					>
-						<svelte:component this={kaart.icon} class="h-6 w-6" />
+						<kaart.icon class="h-6 w-6" />
 					</div>
 
 					<div class="min-w-0 flex-1">
@@ -110,5 +115,51 @@
 				</a>
 			{/if}
 		{/each}
+		{#if data.toonKiescomite}
+	<a
+		href="/beheer/verkiezingen"
+		class="group flex items-center gap-4 rounded-xl border bg-background p-4 shadow-sm transition hover:bg-muted/50 hover:shadow-md"
+	>
+		<div
+			class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-muted"
+		>
+			<Vote class="h-6 w-6" />
+		</div>
+
+		<div class="min-w-0 flex-1">
+			<h2 class="font-semibold">Verkiezingen</h2>
+			<p class="mt-1 text-sm text-muted-foreground">
+				Beheer de verkiezingen en bekijk de resultaten.
+			</p>
+		</div>
+
+		<ChevronRight
+			class="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1"
+		/>
+	</a>
+{/if}
+		{#if toonKernbeheer}
+	<a
+		href="/beheer/kern"
+		class="group flex items-center gap-4 rounded-xl border bg-background p-4 shadow-sm transition hover:bg-muted/50 hover:shadow-md"
+	>
+		<div
+			class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-muted"
+		>
+			<ShieldCheck class="h-6 w-6" />
+		</div>
+
+		<div class="min-w-0 flex-1">
+			<h2 class="font-semibold">Kernbeheer</h2>
+			<p class="mt-1 text-sm text-muted-foreground">
+				Algemene instellingen en gegevens van Home Vermeylen beheren.
+			</p>
+		</div>
+
+		<ChevronRight
+			class="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1"
+		/>
+	</a>
+{/if}
 	</div>
 </div>

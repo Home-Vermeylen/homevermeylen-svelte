@@ -6,18 +6,15 @@ import type { RequestHandler } from './$types';
 
 async function controleerKiescomite(locals: App.Locals): Promise<boolean> {
 	const user = locals.pb.authStore.model;
+	const praesidium = locals.praesidium;
 
-	if (!user) return false;
+	if (!user || !praesidium) return false;
 
 	try {
-		const recentsteAcademiejaar = await locals.pb
-			.collection('praesidia')
-			.getFirstListItem('', { sort: '-academiejaar' });
-
 		const praesidiumLid = await locals.pb
 			.collection('praesidium_leden')
 			.getFirstListItem(
-				`functie = "${user.id}" && praesidium = "${recentsteAcademiejaar.id}"`
+				`functie = "${user.id}" && praesidium = "${praesidium.id}"`
 			);
 
 		const lidMetKiescomite = praesidiumLid as typeof praesidiumLid & {
@@ -39,7 +36,18 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 	}
 
 	try {
-		return json(await locals.pb.collection('verkiezingen').getOne(params.id));
+		const verkiezing = await locals.pb
+			.collection('verkiezingen')
+			.getOne(params.id);
+
+		if (verkiezing.praesidium !== locals.praesidium?.id) {
+			return json(
+				{ error: 'Deze verkiezing hoort niet bij het actieve academiejaar.' },
+				{ status: 403 }
+			);
+		}
+
+		return json(verkiezing);
 	} catch {
 		return actionResult('error', undefined, { status: 404 });
 	}
@@ -55,7 +63,7 @@ export const POST: RequestHandler = async (event) => {
 
 	const origineleData = await event.request.clone().formData();
 	const form = await superValidate(event, zod4(StemgerechtigdeFunctiesSchema));
-    console.log('Validatie formulier:', form);
+	console.log('Validatie formulier:', form);
 
 	if (!form.valid) {
 		return actionResult('failure', { form }, 400);
@@ -66,18 +74,27 @@ export const POST: RequestHandler = async (event) => {
 			.collection('verkiezingen')
 			.getOne(event.params.id);
 
-            console.log('Start opslaan functies:', form.data.geselecteerde_functies);
-            await event.locals.pb.collection('verkiezingen').update(event.params.id, {
-	...verkiezing,
-	naam: origineleData.has('naam')
-		? origineleData.get('naam')
-		: verkiezing.naam,
-	actief: origineleData.has('actief')
-	? origineleData.get('actief') == 'on'
-	: verkiezing.actief,
-	stemgerechtigde_functies: form.data.geselecteerde_functies
-});
-console.log('Functies succesvol opgeslagen');
+		if (verkiezing.praesidium !== event.locals.praesidium?.id) {
+			return json(
+				{ error: 'Deze verkiezing hoort niet bij het actieve academiejaar.' },
+				{ status: 403 }
+			);
+		}
+
+		console.log('Start opslaan functies:', form.data.geselecteerde_functies);
+
+		await event.locals.pb.collection('verkiezingen').update(event.params.id, {
+			...verkiezing,
+			naam: origineleData.has('naam')
+				? origineleData.get('naam')
+				: verkiezing.naam,
+			actief: origineleData.has('actief')
+				? origineleData.get('actief') == 'on'
+				: verkiezing.actief,
+			stemgerechtigde_functies: form.data.geselecteerde_functies
+		});
+
+		console.log('Functies succesvol opgeslagen');
 	} catch (err) {
 		console.error('Fout bij aanpassen verkiezing:', err);
 		return actionResult('error', { form }, 500);

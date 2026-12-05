@@ -6,20 +6,17 @@ import { zod4 } from 'sveltekit-superforms/adapters';
 
 async function controleerKiescomite(locals: App.Locals): Promise<boolean> {
 	const user = locals.pb.authStore.model;
+	const praesidium = locals.praesidium;
 
-	if (!user) {
+	if (!user || !praesidium) {
 		return false;
 	}
 
 	try {
-		const recentsteAcademiejaar = await locals.pb
-			.collection('praesidia')
-			.getFirstListItem('', { sort: '-academiejaar' });
-
 		const praesidiumLid = await locals.pb
 			.collection('praesidium_leden')
 			.getFirstListItem(
-				`functie = "${user.id}" && praesidium = "${recentsteAcademiejaar.id}"`
+				`functie = "${user.id}" && praesidium = "${praesidium.id}"`
 			);
 
 		const lidMetKiescomite = praesidiumLid as typeof praesidiumLid & {
@@ -41,12 +38,14 @@ export const GET: RequestHandler = async ({ locals }) => {
 	}
 
 	try {
-		const recentstePraesidium = await locals.pb
-			.collection('praesidia')
-			.getFirstListItem('', { sort: '-academiejaar' });
+		const praesidium = locals.praesidium;
+
+		if (!praesidium) {
+			return json({ error: 'Geen actief academiejaar gevonden.' }, { status: 404 });
+		}
 
 		const verkiezingen = await locals.pb.collection('verkiezingen').getFullList({
-			filter: `praesidium = "${recentstePraesidium.id}"`,
+			filter: `praesidium = "${praesidium.id}"`,
 			sort: '-created'
 		});
 
@@ -82,16 +81,18 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	}
 
 	try {
-		const recentstePraesidium = await locals.pb
-			.collection('praesidia')
-			.getFirstListItem('', { sort: '-academiejaar' });
+		const praesidium = locals.praesidium;
+
+		if (!praesidium) {
+			return actionResult('error', { form }, 404);
+		}
 
 		await locals.pb.collection('verkiezingen').create({
 			naam: origineleData.get('naam'),
 			stemgerechtigde_functies: [],
 			toegangscodes: [],
 			stemmingen: [],
-			praesidium: recentstePraesidium.id,
+			praesidium: praesidium.id,
 			actief: false
 		});
 	} catch (err) {

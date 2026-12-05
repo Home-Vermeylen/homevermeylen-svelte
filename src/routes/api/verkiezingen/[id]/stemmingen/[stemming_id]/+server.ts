@@ -2,8 +2,9 @@ import { json } from '@sveltejs/kit';
 import { actionResult } from 'sveltekit-superforms';
 import type { RequestHandler } from './$types';
 
-	type Verkiezing = {
+type Verkiezing = {
 	id: string;
+	praesidium: string;
 	stemmingen: {
 		id: string;
 		naam: string;
@@ -19,18 +20,15 @@ import type { RequestHandler } from './$types';
 
 async function controleerKiescomite(locals: App.Locals): Promise<boolean> {
 	const user = locals.pb.authStore.model;
+	const praesidium = locals.praesidium;
 
-	if (!user) return false;
+	if (!user || !praesidium) return false;
 
 	try {
-		const recentsteAcademiejaar = await locals.pb
-			.collection('praesidia')
-			.getFirstListItem('', { sort: '-academiejaar' });
-
 		const praesidiumLid = await locals.pb
 			.collection('praesidium_leden')
 			.getFirstListItem(
-				`functie = "${user.id}" && praesidium = "${recentsteAcademiejaar.id}"`
+				`functie = "${user.id}" && praesidium = "${praesidium.id}"`
 			);
 
 		const lidMetKiescomite = praesidiumLid as typeof praesidiumLid & {
@@ -52,8 +50,15 @@ export const POST: RequestHandler = async (event) => {
 
 	try {
 		const verkiezing = (await event.locals.pb
-	.collection('verkiezingen')
-	.getOne(event.params.id)) as unknown as Verkiezing;
+			.collection('verkiezingen')
+			.getOne(event.params.id)) as unknown as Verkiezing;
+
+		if (verkiezing.praesidium !== event.locals.praesidium?.id) {
+			return json(
+				{ error: 'Deze verkiezing hoort niet bij het actieve academiejaar.' },
+				{ status: 403 }
+			);
+		}
 
 		const stemmingBestaat = verkiezing.stemmingen.some(
 			(n) => n.id === event.params.stemming_id

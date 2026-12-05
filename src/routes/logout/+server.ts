@@ -1,7 +1,11 @@
 import { redirect } from '@sveltejs/kit';
 
-export const GET = ({ locals }) => {
+export const GET = ({ locals, cookies }) => {
 	locals.pb.authStore.clear();
 
-	redirect(303, '/');
+	cookies.delete('pb_auth', {
+		path: '/'
+	});
+
+	throw redirect(303, '/');
 };

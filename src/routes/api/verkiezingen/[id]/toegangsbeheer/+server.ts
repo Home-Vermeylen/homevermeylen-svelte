@@ -3,20 +3,17 @@ import type { RequestHandler } from './$types';
 
 async function controleerKiescomite(locals: App.Locals): Promise<boolean> {
 	const user = locals.pb.authStore.model;
+	const praesidium = locals.praesidium;
 
-	if (!user) {
+	if (!user || !praesidium) {
 		return false;
 	}
 
 	try {
-		const recentsteAcademiejaar = await locals.pb
-			.collection('praesidia')
-			.getFirstListItem('', { sort: '-academiejaar' });
-
 		const praesidiumLid = await locals.pb
 			.collection('praesidium_leden')
 			.getFirstListItem(
-				`functie = "${user.id}" && praesidium = "${recentsteAcademiejaar.id}"`
+				`functie = "${user.id}" && praesidium = "${praesidium.id}"`
 			);
 
 		const lidMetKiescomite = praesidiumLid as typeof praesidiumLid & {
@@ -44,7 +41,16 @@ export const POST: RequestHandler = async ({ request, locals, params }) => {
 	const opgeschoondeCode = code.trim();
 
 	try {
-		const verkiezing = await locals.pb.collection('verkiezingen').getOne(params.id);
+		const verkiezing = await locals.pb
+			.collection('verkiezingen')
+			.getOne(params.id);
+
+		if (verkiezing.praesidium !== locals.praesidium?.id) {
+			return json(
+				{ error: 'Deze verkiezing hoort niet bij het actieve academiejaar.' },
+				{ status: 403 }
+			);
+		}
 
 		const toegangscodes = verkiezing.toegangscodes ?? [];
 
