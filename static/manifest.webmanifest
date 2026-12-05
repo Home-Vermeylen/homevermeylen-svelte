@@ -1,0 +1,13 @@
+{
+	"id": "/",
+	"name": "Home Vermeylen",
+	"short_name": "Vermeylen",
+	"description": "De officiële website van Home Vermeylen.",
+	"lang": "nl",
+	"start_url": "/",
+	"scope": "/",
+	"display": "standalone",
+	"orientation": "portrait",
+	"background_color": "#ffffff",
+	"theme_color": "#ffffff"
+}

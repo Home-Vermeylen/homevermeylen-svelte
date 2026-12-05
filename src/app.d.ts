@@ -3,6 +3,7 @@ import {
 	type ActiviteitenRecord,
 	type TypedPocketBase
 } from '../types/pocketbase-types.ts';
+import 'vite-plugin-pwa/pwa-assets';
 
 // See https://kit.svelte.dev/docs/types#app
 // for information about these interfaces
