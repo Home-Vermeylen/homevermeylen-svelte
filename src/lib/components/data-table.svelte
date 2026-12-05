@@ -197,7 +197,7 @@
 				</div>
 			</div>
 		{/if}
-		{#if !hidePagination}
+		{#if !hidePagination && table.getPageCount() > 1}
 	<div class="flex items-center justify-end space-x-2 py-4">
 		<Button
 			variant="outline"

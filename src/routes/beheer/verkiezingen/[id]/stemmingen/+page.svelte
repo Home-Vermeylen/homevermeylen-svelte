@@ -14,6 +14,7 @@
 	import { zod4 } from 'sveltekit-superforms/adapters';
 	import type { PageData } from './$types';
 	import { columns } from './columns';
+	import { untrack } from 'svelte';
 
 	interface Props {
 		data: PageData;
@@ -21,7 +22,7 @@
 
 	let { data }: Props = $props();
 
-	const form = superForm(data.verwijder_stemming_form, {
+	const form = superForm(untrack(() => data.verwijder_stemming_form), {
 		validators: zod4(VerwijderStemmingSchema),
 		async onUpdated() {
 			if ($page.state.verwijder_stemming) {

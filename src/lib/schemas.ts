@@ -197,22 +197,18 @@ export const VerwijderVerkiezingenSchema = z.object({
 })
 
 export const StemmingSchema = z.object({
-	id: z.string(),
-	ambitie: z.string(),
-	status: z.string(),
-	opties: z.array(
-		z.object({
-			id: z.string(),
-			naam: z.string(),
-			stemmen: z.number()
-		})
-	),
-	gestemd: z.array(z.string())
+	id: z.string().optional(),
+	naam: z.string({ error: 'Naam is een verplicht veld.' }),
+	opties: z.string({ error: 'Opties zijn een verplicht veld.' })
 });
 
 export const VerwijderStemmingSchema = z.object({
 	stemming_id: z.string()
 })
+
+export const NieuweVerkiezingSchema = z.object({
+	naam: z.string().trim().min(1, 'Naam is een verplicht veld.')
+});
 
 export const VerkiezingenSchema = z.object({
 	id: z.string(),

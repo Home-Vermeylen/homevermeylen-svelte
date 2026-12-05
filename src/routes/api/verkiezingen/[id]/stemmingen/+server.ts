@@ -56,7 +56,7 @@ export const POST: RequestHandler = async (event) => {
 		return actionResult('failure', { form }, 400);
 	}
 
-	const optiesTekst = origineleData.get('opties_str');
+	const optiesTekst = origineleData.get('opties');
 
 	if (typeof optiesTekst !== 'string' || !optiesTekst.trim()) {
 		return actionResult('failure', { form }, 400);

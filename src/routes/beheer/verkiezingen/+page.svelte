@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { pushState } from '$app/navigation';
+	import { pushState, replaceState } from '$app/navigation';
 	import { page } from '$app/stores';
 	import DataTable from '$lib/components/data-table.svelte';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
@@ -13,10 +13,11 @@
 	import { zod4 } from 'sveltekit-superforms/adapters';
 	import { superForm } from 'sveltekit-superforms/client';
 	import { columns } from './columns.js';
+	import { untrack } from 'svelte';
 
 	let { data } = $props();
 
-	const form = superForm(data.verwijder_form, {
+	const form = superForm(untrack(() => data.verwijder_form), {
 		validators: zod4(VerwijderVerkiezingenSchema),
 		async onUpdated() {
 			if ($page.state.verwijder_id) {
@@ -25,7 +26,14 @@
 		}
 	});
 
-	const { form: formData, enhance, delayed, isTainted, tainted } = form;
+	const { form: formData, enhance, delayed } = form;
+
+	function openNieuweVerkiezing() {
+		pushState('', {
+			...$page.state,
+			new_modal: true
+		});
+	}
 </script>
 
 {#if $page.state.verwijder_id}
@@ -34,19 +42,27 @@
 			<AlertDialog.Header>
 				<AlertDialog.Title>Ben je zeker?</AlertDialog.Title>
 				<AlertDialog.Description>
-					Deze actie kan niet ongedaan gemaakt worden. Dit zal de verkiezingen permanent
+					Deze actie kan niet ongedaan gemaakt worden. Dit zal de verkiezing permanent
 					verwijderen.
 				</AlertDialog.Description>
 			</AlertDialog.Header>
+
 			<AlertDialog.Footer>
-				<AlertDialog.Cancel onclick={() => history.back()}>Annuleer</AlertDialog.Cancel>
-				{#if $delayed}<Button disabled>
+				<AlertDialog.Cancel onclick={() => history.back()}>
+					Annuleer
+				</AlertDialog.Cancel>
+
+				{#if $delayed}
+					<Button disabled>
 						<LoaderCircle class="animate-spin" />
 						Even geduld
 					</Button>
 				{:else}
-					<AlertDialog.Action onclick={() => form.submit()}>Verwijder</AlertDialog.Action>
+					<AlertDialog.Action onclick={() => form.submit()}>
+						Verwijder
+					</AlertDialog.Action>
 				{/if}
+
 				<form
 					method="POST"
 					class="flex flex-col"
@@ -68,7 +84,7 @@
 	</AlertDialog.Root>
 {/if}
 
-{#if $page.state.verkiezing || $page.state.new_modal}
+{#if $page.state.new_modal}
 	<VerkiezingenModal data={data.form} />
 {/if}
 
@@ -81,8 +97,10 @@
 		</div>
 	</div>
 {:then verkiezingen}
-	<Button onclick={() => pushState('', { new_modal: true })}
-		><CirclePlus class="h-4 w-4" /> Nieuwe Verkiezing</Button
-	>
+	<Button onclick={openNieuweVerkiezing}>
+		<CirclePlus class="h-4 w-4" />
+		Nieuwe Verkiezing
+	</Button>
+
 	<DataTable modelsPerPage={5} data={verkiezingen} {columns} />
 {/await}

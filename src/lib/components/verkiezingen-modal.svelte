@@ -1,111 +1,88 @@
 <script lang="ts">
 	import { page } from '$app/stores';
+	import { replaceState, invalidateAll } from '$app/navigation';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import * as Form from '$lib/components/ui/form';
-	import { VerkiezingenSchema } from '$lib/schemas';
+	import { NieuweVerkiezingSchema } from '$lib/schemas';
 	import { LoaderCircle } from 'lucide-svelte';
-	import { superForm, type Infer, type SuperValidated } from 'sveltekit-superforms';
+	import { superForm } from 'sveltekit-superforms';
 	import { zod4 } from 'sveltekit-superforms/adapters';
 	import Button from './ui/button/button.svelte';
 	import { Input } from './ui/input';
-	import { Switch } from './ui/switch';
-	interface Props {
-		data: SuperValidated<Infer<typeof VerkiezingenSchema>>;
-	}
+	import { untrack } from 'svelte';
 
-	let { data }: Props = $props();
+	let { data } = $props();
 
-	const form = superForm(data, {
-		validators: zod4(VerkiezingenSchema),
-		async onUpdated() {
-			if ($page.state.verkiezing) {
-				history.back();
+	const form = superForm(untrack(() => data), {
+		validators: zod4(NieuweVerkiezingSchema),
+
+		async onUpdated({ form }) {
+			if (form.valid && form.message?.type === 'success') {
+				sluitModal();
+				await invalidateAll();
 			}
 		}
 	});
 
-	const { form: formData, enhance, delayed, isTainted, tainted } = form;
+	const { form: formData, enhance, delayed } = form;
 
-	$effect(() => {
-	if ($page.state.verkiezing) {
-		$formData.naam = $page.state.verkiezing.naam ?? '';
-		$formData.actief = $page.state.verkiezing.actief;
-		$formData.id = $page.state.verkiezing.id;
+	function sluitModal() {
+		replaceState('', {
+			...$page.state,
+			new_modal: false
+		});
 	}
-});
-
 </script>
 
 <Dialog.Root
+	open={true}
 	onOpenChange={(open) => {
-		if (open == false) {
-			history.back();
+		if (!open) {
+			sluitModal();
 		}
 	}}
-	open={true}
 >
 	<Dialog.Content>
-		<Dialog.Header
-			><Dialog.Title>
-				{#if $page.state.verkiezing != null}
-					<strong>{$page.state.verkiezing?.naam}</strong> bewerken
-				{:else}
-					Nieuwe verkiezing
-				{/if}
-			</Dialog.Title></Dialog.Header
-		>
+		<Dialog.Header>
+			<Dialog.Title>Nieuwe verkiezing</Dialog.Title>
+		</Dialog.Header>
+
 		<form
 			method="POST"
-			class="flex flex-col"
+			class="flex flex-col gap-5"
 			use:enhance
-			enctype="multipart/form-data"
-			action={$page.state.verkiezing?.id
-				? `/api/verkiezingen/${$page.state.verkiezing?.id}`
-				: '/api/verkiezingen'}
+			action="/api/verkiezingen"
 		>
-			<Form.Field {form} name="id">
-				<Form.Control>
-					{#snippet children({ props })}
-						<Input {...props} type="hidden" bind:value={$formData.id} />
-					{/snippet}
-				</Form.Control>
-				<Form.FieldErrors />
-			</Form.Field>
 			<Form.Field {form} name="naam">
 				<Form.Control>
 					{#snippet children({ props })}
 						<Form.Label>Naam</Form.Label>
-						<Input {...props} bind:value={$formData.naam} />
+						<Input
+							{...props}
+							bind:value={$formData.naam}
+							placeholder="Naam van de verkiezing"
+						/>
 					{/snippet}
 				</Form.Control>
 				<Form.FieldErrors />
 			</Form.Field>
-			<div class="space-y-5 pb-5">
-				<Form.Field
-					{form}
-					class="flex flex-row items-center justify-between rounded-lg border p-4"
-					name="actief"
-				>
-					<Form.Control>
-						{#snippet children({ props })}
-							<div class="space-y-0.5">
-								<Form.Label>Actief</Form.Label>
-								<Form.Description>
-									Stel de verkiezing beschikbaar voor het publiek.
-								</Form.Description>
-							</div>
-							<Switch {...props} bind:checked={$formData.actief} />
-						{/snippet}
-					</Form.Control>
-				</Form.Field>
-			</div>
-			{#if $delayed}<Button disabled>
-					<LoaderCircle class="animate-spin" />
-					Even geduld
+
+			<div class="flex justify-end gap-2">
+				<Button type="button" variant="outline" onclick={sluitModal}>
+					Annuleren
 				</Button>
-			{:else}
-				<Form.Button disabled={!isTainted($tainted)} class="text-center">Opslaan</Form.Button>
-			{/if}
+
+				{#if $delayed}
+					<Button disabled>
+						<LoaderCircle class="animate-spin" />
+						Even geduld
+					</Button>
+				{:else}
+					<Form.Button disabled={!$formData.naam?.trim()}>
+						Opslaan
+					</Form.Button>
+				{/if}
+			</div>
 		</form>
 	</Dialog.Content>
 </Dialog.Root>

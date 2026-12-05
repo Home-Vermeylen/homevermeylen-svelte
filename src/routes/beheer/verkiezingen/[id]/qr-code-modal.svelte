@@ -11,7 +11,7 @@
 
 	let { verkiezing_id }: Props = $props();
 
-	let code = $state(undefined);
+	let code = $state<string | undefined>(undefined);
 	let request_status: 'OK' | 'ERROR' | 'WACHTEN' = $state('OK');
 
 	const genereerNieuweCode = async () => {

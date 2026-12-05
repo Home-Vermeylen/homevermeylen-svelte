@@ -1,4 +1,7 @@
-import { VerkiezingenSchema, VerwijderVerkiezingenSchema } from '$lib/schemas.js';
+import {
+	NieuweVerkiezingSchema,
+	VerwijderVerkiezingenSchema
+} from '$lib/schemas.js';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import { message, superValidate } from 'sveltekit-superforms/server';
 import { redirect } from '@sveltejs/kit';
@@ -35,8 +38,10 @@ export const load: PageServerLoad = async ({ fetch, locals }) => {
 			label: 'Verkiezingen',
 			href: '/beheer/verkiezingen'
 		},
-		verkiezingen_promise: fetch('/api/verkiezingen').then(async (response) => response.json()),
-		form: await superValidate(zod4(VerkiezingenSchema)),
+		verkiezingen_promise: fetch('/api/verkiezingen').then(async (response) =>
+			response.json()
+		),
+		form: await superValidate(zod4(NieuweVerkiezingSchema)),
 		verwijder_form: await superValidate(zod4(VerwijderVerkiezingenSchema))
 	};
 };
@@ -65,7 +70,10 @@ export const actions: Actions = {
 		}
 
 		const origineleData = await request.clone().formData();
-		const form = await superValidate(request, zod4(VerwijderVerkiezingenSchema));
+		const form = await superValidate(
+			request,
+			zod4(VerwijderVerkiezingenSchema)
+		);
 
 		if (!form.valid) {
 			return message(form, {
@@ -104,7 +112,7 @@ export const actions: Actions = {
 		}
 
 		return message(form, {
-			text: 'ID correct',
+			text: 'Verkiezing succesvol verwijderd.',
 			type: 'success'
 		});
 	}

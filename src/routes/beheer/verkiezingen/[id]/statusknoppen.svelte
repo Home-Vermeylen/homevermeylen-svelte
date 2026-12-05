@@ -5,15 +5,16 @@
 	import { LoaderCircle, Send } from 'lucide-svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import { VerkiezingState } from './verkiezing-beheer-state.svelte';
+	import { untrack } from 'svelte';
 
 	let { status, stemming_id } = $props();
 
 	const form = superForm(
-		{ status },
-		{
-			invalidateAll: true
-		}
-	);
+	untrack(() => ({ status })),
+	{
+		invalidateAll: true
+	}
+);
 	const { form: formData, enhance, tainted, delayed } = form;
 </script>
 

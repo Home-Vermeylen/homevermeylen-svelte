@@ -3,6 +3,7 @@ import { superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import { sorteer_door_functie } from '$lib/utils/functieSort';
 import type { PageServerLoad } from './$types';
+import { StemmingSchema } from '$lib/schemas';
 
 type PraesidiumLidMetFunctie = {
 	expand?: {
@@ -29,11 +30,11 @@ export const load: PageServerLoad = async ({ params, fetch, locals }) => {
 
 	return {
 		breadcrumb: {
-			label: 'Verkiezingen',
-			href: '/beheer/verkiezingen'
-		},
+	label: 'Details',
+	href: `/beheer/verkiezingen/${params.id}`
+},
 		verkiezing_promise: fetch(`/api/verkiezingen/${params.id}`).then((r) => r.json()),
-		form: await superValidate(zod4(VerkiezingenSchema)),
+		stemming_form: await superValidate(zod4(StemmingSchema)),
 		praesidium_leden
 	};
 };

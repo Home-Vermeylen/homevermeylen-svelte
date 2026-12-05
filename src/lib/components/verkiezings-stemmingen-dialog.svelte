@@ -7,6 +7,7 @@
 	import { LoaderCircle } from 'lucide-svelte';
 	import { superForm, type Infer, type SuperValidated } from 'sveltekit-superforms';
 	import { Input } from './ui/input';
+	import { untrack } from 'svelte';
 
 	interface Props {
     	data: SuperValidated<Infer<typeof StemmingSchema>>;
@@ -15,7 +16,7 @@
 	}
 	let { data, verkiezing_id, stemming }: Props = $props();
 
-	const form = superForm(data, {
+	const form = superForm(untrack(() => data), {
     	async onUpdated() {
         	if ($page.state.stemming || $page.state.bewerk_stemming) {
             	history.back();
@@ -43,7 +44,7 @@
 >
 	<Dialog.Content>
 		<Dialog.Header>
-			<Dialog.Title>{stemming ? 'Stemming bewerken' : 'Stemming toevoegen'}</Dialog.Title>
+			<Dialog.Title>{stemming ? 'Stemming bewerken' : 'Kandidaat toevoegen'}</Dialog.Title>
 		</Dialog.Header>
 		<form
 			method="POST"
@@ -70,11 +71,11 @@
 				<Form.FieldErrors />
 			</Form.Field>
 
-			<Form.Field {form} name="opties_str">
+			<Form.Field {form} name="opties">
 				<Form.Control>
 					{#snippet children({ props })}
 						<Form.Label>Opties</Form.Label>
-						<Input {...props} bind:value={$formData.opties} placeholder="bv. Petra De Sutter, Rik Van De Walle, Tegen, Onthouding"/>
+						<Input {...props} bind:value={$formData.opties} placeholder="bv. Voor, Onthouding, Tegen"/>
 					{/snippet}
 				</Form.Control>
 				<Form.FieldErrors />

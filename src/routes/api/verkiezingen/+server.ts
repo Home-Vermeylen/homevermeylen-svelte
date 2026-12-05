@@ -1,4 +1,4 @@
-import { VerkiezingenSchema } from '$lib/schemas';
+import { NieuweVerkiezingSchema } from '$lib/schemas';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { actionResult, superValidate } from 'sveltekit-superforms';
@@ -73,8 +73,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		);
 	}
 
-	const origineleData = await request.clone().formData();
-	const form = await superValidate(request, zod4(VerkiezingenSchema));
+	const form = await superValidate(request, zod4(NieuweVerkiezingSchema));
 
 	if (!form.valid) {
 		return actionResult('failure', { form }, 400);
@@ -88,7 +87,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		}
 
 		await locals.pb.collection('verkiezingen').create({
-			naam: origineleData.get('naam'),
+			naam: form.data.naam,
 			stemgerechtigde_functies: [],
 			toegangscodes: [],
 			stemmingen: [],
