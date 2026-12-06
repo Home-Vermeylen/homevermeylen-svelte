@@ -6,7 +6,9 @@ export default defineConfig({
 	plugins: [
 		sveltekit(),
 		SvelteKitPWA({
-	pwaAssets: {
+			base: '/',
+scope: '/',
+			pwaAssets: {
 		config: true,
 		overrideManifestIcons: true
 	},
