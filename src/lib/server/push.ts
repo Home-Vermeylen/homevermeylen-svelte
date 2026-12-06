@@ -1,8 +1,4 @@
 import { env } from '$env/dynamic/private';
-import { createRequire } from 'node:module';
-
-const require = createRequire(import.meta.url);
-const webpush = require('web-push') as typeof import('web-push');
 
 export interface PushMelding {
 	title: string;
@@ -15,9 +11,16 @@ export function getVapidPublicKey() {
 }
 
 export async function verstuurPushmelding(
-	subscription: Parameters<typeof webpush.sendNotification>[0],
+	subscription: Parameters<typeof import('web-push').sendNotification>[0],
 	melding: PushMelding
 ) {
+	// web-push dynamisch laden om ESM/CommonJS-importproblemen te vermijden.
+	const webpushModule = await import('web-push');
+
+	const webpush =
+		(webpushModule as unknown as { default?: typeof import('web-push') }).default ??
+		(webpushModule as unknown as typeof import('web-push'));
+
 	const publicKey = getVapidPublicKey();
 	const privateKey = env.VAPID_PRIVATE_KEY;
 
