@@ -25,6 +25,7 @@
 		"@sveltejs/vite-plugin-svelte": "^4.0.0",
 		"@types/node": "^20.19.30",
 		"@types/uuid": "^9.0.7",
+		"@types/web-push": "^3.6.4",
 		"@typescript-eslint/eslint-plugin": "^5.62.0",
 		"@typescript-eslint/parser": "^5.62.0",
 		"@vite-pwa/assets-generator": "^1.0.4",
@@ -69,6 +70,7 @@
 		"svelte-dnd-list": "^0.1.8",
 		"uuid": "^9.0.1",
 		"vis-network": "^9.1.9",
+		"web-push": "^4.0.0",
 		"xlsx": "^0.18.5"
 	}
 }

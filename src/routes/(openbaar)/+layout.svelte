@@ -74,6 +74,8 @@
 	import { afterNavigate, goto, pushState, replaceState, invalidateAll } from '$app/navigation';
 	import { untrack } from 'svelte';
 
+	import PushMeldingen from '$lib/components/pushmeldingen.svelte';
+
 	interface Props {
 		data: PageData;
 		children?: import('svelte').Snippet;
@@ -235,6 +237,8 @@ afterNavigate(() => {
 							{/each}
 						</nav>
 
+						<PushMeldingen />
+
 						{#if isIngelogd}
 							<DropdownMenu.Root>
 								<DropdownMenu.Trigger>
@@ -306,6 +310,8 @@ afterNavigate(() => {
 					</div>
 				</div>
 			</nav>
+
+			<PushMeldingen />
 
 			{#if isIngelogd}
 				<DropdownMenu.Root>

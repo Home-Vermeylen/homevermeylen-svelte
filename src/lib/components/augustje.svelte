@@ -1,13 +1,21 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import * as Card from '$lib/components/ui/card';
 	import { BookOpen, BookOpenCheck } from 'lucide-svelte';
 	import { Button } from './ui/button';
 
 	let { augustje } = $props();
 
-	const gelezen = window.localStorage.getItem(augustje.id) != null;
+	let gelezen = $state(false);
 
-	const setGelezen = () => window.localStorage.setItem(augustje.id, 'gelezen');
+	onMount(() => {
+		gelezen = window.localStorage.getItem(augustje.id) !== null;
+	});
+
+	const setGelezen = () => {
+		window.localStorage.setItem(augustje.id, 'gelezen');
+		gelezen = true;
+	};
 </script>
 
 <Card.Root class="w-80 md:w-96">
@@ -16,8 +24,10 @@
 	</Card.Header>
 	<Card.Footer class="flex justify-center">
 		<Button
-			on:click={setGelezen}
+			onclick={setGelezen}
 			href={augustje.pdf}
+			target="_blank"
+			rel="noopener noreferrer"
 			variant={gelezen ? 'outline' : 'default'}
 			class="flex items-center gap-1"
 		>

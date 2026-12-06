@@ -3,6 +3,8 @@ import { parseDateTime } from '@internationalized/date';
 import { error, fail, json } from '@sveltejs/kit';
 import { zod4 } from 'sveltekit-superforms/adapters';
 import { actionResult, superValidate } from 'sveltekit-superforms/server';
+import { maakPocketBaseAdmin } from '$lib/server/pocketbase-admin';
+import { verstuurPushmelding } from '$lib/server/push';
 
 export async function GET({ locals, url }) {
 	const id = url.searchParams.get('id');
@@ -83,13 +85,58 @@ origineleData.set('datum', new Date(datumWaarde).toISOString());
 			return actionResult('error', { form }, 500);
 		}
 	} else {
-		origineleData.set('praesidium', event.locals.praesidium?.id ?? '');
-		try {
-			await event.locals.pb.collection('activiteiten').create(origineleData);
-		} catch (err) {
-			return actionResult('error', { form }, 500);
-		}
+	origineleData.set('praesidium', event.locals.praesidium?.id ?? '');
+
+	try {
+		await event.locals.pb.collection('activiteiten').create(origineleData);
+	} catch (err) {
+		return actionResult('error', { form }, 500);
 	}
+
+	// Pushmelding versturen naar iedereen die activiteitenmeldingen heeft ingeschakeld.
+	try {
+		const admin = await maakPocketBaseAdmin();
+
+		const abonnementen = await admin
+			.collection('push_abonnementen')
+			.getFullList({
+				filter: 'activiteiten = true'
+			});
+
+		await Promise.all(
+			abonnementen.map(async (abonnement) => {
+				try {
+					await verstuurPushmelding(
+						{
+							endpoint: abonnement.endpoint,
+							keys: {
+								p256dh: abonnement.p256dh,
+								auth: abonnement.auth
+							}
+						},
+						{
+	title: 'Nieuwe activiteit!',
+	body: String(origineleData.get('naam') || 'Nieuwe activiteit'),
+	url: '/activiteiten'
+}
+					);
+				} catch (err: any) {
+					console.error('Pushmelding versturen mislukt:', err);
+
+					// Verwijder abonnementen die niet meer geldig zijn.
+					if (err?.statusCode === 404 || err?.statusCode === 410) {
+						await admin
+							.collection('push_abonnementen')
+							.delete(abonnement.id)
+							.catch(console.error);
+					}
+				}
+			})
+		);
+	} catch (err) {
+		console.error('Fout bij ophalen pushabonnementen:', err);
+	}
+}
 
 	return actionResult('success', { form }, 200);
 }

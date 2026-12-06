@@ -3,22 +3,36 @@
 	import { Toaster } from '$lib/components/ui/sonner';
 	import { ModeWatcher } from 'mode-watcher';
 	import { pwaAssetsHead } from 'virtual:pwa-assets/head';
+	import { toast } from 'svelte-sonner';
 
 	let { data, children } = $props();
 
 	onMount(async () => {
-		const { registerSW } = await import('virtual:pwa-register');
+	const { registerSW } = await import('virtual:pwa-register');
 
-		registerSW({
-			immediate: true,
-			onRegisteredSW(swUrl, registration) {
-				console.log('Service worker geregistreerd:', swUrl, registration);
-			},
-			onRegisterError(error) {
-				console.error('Service worker registratie mislukt:', error);
-			}
-		});
+	const updateSW = registerSW({
+		immediate: true,
+
+		onRegisteredSW(swUrl, registration) {
+			console.log('Service worker geregistreerd:', swUrl, registration);
+		},
+
+		onNeedRefresh() {
+			toast('Nieuwe versie beschikbaar!', {
+				description: 'Er staat een update voor Home Vermeylen klaar.',
+				duration: Infinity,
+				action: {
+					label: 'Nu vernieuwen',
+					onClick: () => updateSW(true)
+				}
+			});
+		},
+
+		onRegisterError(error) {
+			console.error('Service worker registratie mislukt:', error);
+		}
 	});
+});
 </script>
 
 <ModeWatcher />
