@@ -26,12 +26,12 @@ export async function GET({ locals, url }) {
 			sort: '-created'
 		})
 		.then((r) =>
-	r.map((a) => ({
-		...a,
-		created: new Date(a.created),
-		pdf: `/api/augustjes/${a.id}/pdf`
-	}))
-);
+			r.map((a) => ({
+				...a,
+				created: new Date(a.created),
+				pdf: a.pdf ? locals.pb.files.getUrl(a, a.pdf) : null
+			}))
+		);
 
 	return json(augustjes);
 }
